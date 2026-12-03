@@ -13,11 +13,18 @@
 import sys
 import argparse
 import requests
+from pathlib import Path
 from datetime import datetime, timedelta
 import calendar
 
-ZABBIX_API_URL = "http://10.35.112.170:8080/api_jsonrpc.php"
-ZABBIX_TOKEN = "REDACTED_ZABBIX_TOKEN"
+# 将项目根目录加入 Python 路径，与其他 scripts/*.py 保持一致
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+from config.config import zabbix_config
+
+ZABBIX_API_URL = zabbix_config["api_url"]
+ZABBIX_TOKEN = zabbix_config["api_token"]
 
 # 复用主脚本的接口配置
 INTERFACE_PAIRS = {

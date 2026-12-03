@@ -29,9 +29,10 @@ import calendar
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
+from config.config import zabbix_config
 
-ZABBIX_API_URL = "http://10.35.112.170:8080/api_jsonrpc.php"
-ZABBIX_TOKEN = "REDACTED_ZABBIX_TOKEN"
+ZABBIX_API_URL = zabbix_config["api_url"]
+ZABBIX_TOKEN = zabbix_config["api_token"]
 
 # 匹配 net.if.in[...] / net.if.out[...]，排除 .discards / .errors 等子指标
 TRAFFIC_KEY_RE = re.compile(r'^net\.if\.(in|out)\[')
