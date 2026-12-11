@@ -98,7 +98,7 @@ class MACTable(object):
                                                   oid="1.3.6.1.2.1.2.2.1.2.%s" % str(port_id))
                         if port_name is not None:
                             port_name = port_name.decode("utf-8", "ignore")
-                            if port_name.lower() in ["port-channel1000", "port-channel1001", "port-channel1002"]:
+                            if port_name.lower() in ["port-channel1000", "port-channel1001", "port-channel1002", "InLoopBack0"]:
                                 up_link.append(str(port_id))
                     else:
                         dot_dict[dot] = 0
