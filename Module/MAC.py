@@ -160,7 +160,7 @@ class MACTable(object):
             for i in port_ids:
                 port_alias = await snmpget(ip=self.ip, community=self.community,
                                            oid="1.3.6.1.2.1.31.1.1.1.18.%s" % str(i))
-                # print("===", i, port_alias)
+                print("===", i, port_alias)
                 if port_alias is not None:
                     port_alias = port_alias.decode("utf-8", "ignore")
                     if "uT" in port_alias or "pT:" in port_alias:
