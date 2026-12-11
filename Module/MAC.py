@@ -160,7 +160,6 @@ class MACTable(object):
             for i in port_ids:
                 port_alias = await snmpget(ip=self.ip, community=self.community,
                                            oid="1.3.6.1.2.1.31.1.1.1.18.%s" % str(i))
-                print("=ali==", i, port_alias)
                 if port_alias is not None:
                     port_alias = port_alias.decode("utf-8", "ignore")
                     if "uT" in port_alias or "pT:" in port_alias:
@@ -168,12 +167,10 @@ class MACTable(object):
 
                 port_name = await snmpget(ip=self.ip, community=self.community,
                                           oid="1.3.6.1.2.1.2.2.1.2.%s" % str(i))
-                print("=por==", i, port_name)
                 if port_name is not None:
                     port_name = port_name.decode("utf-8", "ignore")
                     if port_name.lower() in ["port-channel1000", "port-channel1001", "port-channel1002", "inloopback0"]:
                         up_link.append(str(i))
-                        print("add up===", i, port_name, port_alias)
 
             fianl_mactable = []
             for mac in oid_cache:
