@@ -392,6 +392,9 @@ class DBHelper:
             """
 
             values = []
+            # 本批采集成功（gates 非 None）的设备 IP，按 IP 一次性清理旧数据后再写入；
+            # 不能逐条按 gateway 做差集，同一设备在本批里出现多条时会误删正常数据
+            valid_ips = []
             for item in gate_data:
                 if item and isinstance(item, dict):
                     device_ip = item.get('ip', '')
@@ -400,6 +403,9 @@ class DBHelper:
                     # 检查 gates 是否为 None
                     if gates is None:
                         continue
+
+                    if device_ip and device_ip not in valid_ips:
+                        valid_ips.append(device_ip)
 
                     for gate in gates:
                         if isinstance(gate, dict):
@@ -413,9 +419,14 @@ class DBHelper:
                                 gate.get('timestamp', '')
                             ))
 
+            if valid_ips:
+                placeholders = ", ".join(["%s"] * len(valid_ips))
+                self.cursor.execute(
+                    f"DELETE FROM gates WHERE ip IN ({placeholders})", valid_ips)
             if values:
                 self.cursor.executemany(sql, values)
-                self.conn.commit()
+            self.conn.commit()
+            if values:
                 logger.info(f"保存了 {len(values)} 条网关记录")
 
         except Exception as e:
@@ -449,6 +460,17 @@ class DBHelper:
                     if gates is None:
                         continue
 
+                    # 清理该设备本次采集已不存在的历史 IPv6 网关
+                    gateways = [g.get('gateway', '') for g in gates
+                                if isinstance(g, dict) and g.get('gateway')]
+                    if gateways:
+                        placeholders = ", ".join(["%s"] * len(gateways))
+                        self.cursor.execute(
+                            f"DELETE FROM gates_ipv6 WHERE ip = %s AND gateway NOT IN ({placeholders})",
+                            [device_ip] + gateways)
+                    else:
+                        self.cursor.execute("DELETE FROM gates_ipv6 WHERE ip = %s", (device_ip,))
+
                     for gate in gates:
                         if isinstance(gate, dict):
                             values.append((
@@ -461,7 +483,8 @@ class DBHelper:
 
             if values:
                 self.cursor.executemany(sql, values)
-                self.conn.commit()
+            self.conn.commit()
+            if values:
                 logger.info(f"保存了 {len(values)} 条IPv6网关记录")
 
         except Exception as e:

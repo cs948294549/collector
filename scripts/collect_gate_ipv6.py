@@ -59,6 +59,16 @@ async def collect_and_save_batch(device_batch, batch_id, use_queue=True):
 
     valid_results = [r for r in results if r is not None and not isinstance(r, Exception)]
 
+    # 按 IP 合并结果，避免同一 IP 被拆到不同批次后按 IP 清理时互相删除
+    merged = {}
+    for result in valid_results:
+        ip = result.get('ip')
+        if ip not in merged:
+            merged[ip] = {'ip': ip, 'gates_ipv6': result.get('gates_ipv6')}
+        elif merged[ip].get('gates_ipv6') is not None and result.get('gates_ipv6') is not None:
+            merged[ip]['gates_ipv6'] = merged[ip]['gates_ipv6'] + result['gates_ipv6']
+    valid_results = list(merged.values())
+
     if valid_results:
         try:
             if use_queue:

@@ -59,6 +59,17 @@ async def collect_and_save_batch(device_batch, batch_id, use_queue=True):
 
     valid_results = [r for r in results if r is not None and not isinstance(r, Exception)]
 
+    # 按 IP 合并结果：同一 IP 的网关必须落在同一个批次里，
+    # 否则分批保存时同一 IP 会被拆分，save_gate_info 按 IP 清理会反复删掉另一批的数据
+    merged = {}
+    for result in valid_results:
+        ip = result.get('ip')
+        if ip not in merged:
+            merged[ip] = {'ip': ip, 'gates': result.get('gates')}
+        elif merged[ip].get('gates') is not None and result.get('gates') is not None:
+            merged[ip]['gates'] = merged[ip]['gates'] + result['gates']
+    valid_results = list(merged.values())
+
     if valid_results:
         try:
             if use_queue:
